@@ -45,270 +45,107 @@
 .outline-empty-state { color: var(--text-muted); text-align: center; padding: 24px; font-size: var(--font-ui-small); }
 .outline-root-container { padding-top: 8px; padding-bottom: 16px; }
 
-/* ==========================================================
-   🚀 PART D 优化: 大纲侧边栏 (Sidebar Outline View) 
-   【无 !important 版】：使用高特异性选择器覆盖主题样式
-   ========================================================== */
 
+/* ==========================================================
+   🚀 PART B: 大纲侧边栏基础流式布局 (Sidebar Outline View) 
+   ========================================================== */
 .outline-row {
-    display: flex; align-items: flex-start; padding: 4px 8px 4px 28px; margin: 1px 8px;
+    display: flex; align-items: flex-start; /* 首行顶部对齐 */
+    padding: 4px 8px; margin: 1px 8px;
     cursor: pointer; color: var(--text-muted); font-size: var(--font-ui-small);
     line-height: 1.5; border-radius: 6px; 
     transition: background-color 0.3s ease, transform 0.15s ease;
-    user-select: none; gap: 4px;
-    position: relative; 
+    user-select: none;
 }
 .outline-row:hover { background-color: var(--background-modifier-hover); transform: translateX(2px); }
+.outline-row.is-active-parent { background-color: rgba(var(--my-glow-color-rgb, 0, 122, 255), 0.05); }
 
-.outline-row.is-active-parent { 
-    background-color: rgba(var(--my-glow-color-rgb, 0, 122, 255), 0.05); 
-}
-
+/* 流式布局折叠三角，杜绝绝定位造成的下沉错位 */
 .outline-caret {
-    position: absolute;
-    left: 2px;
-    top: 50%;
-    transform: translateY(-50%);
-    
-    width: var(--sb-caret-size, 18px);
-    height: var(--sb-caret-size, 18px);
-    flex-shrink: 0; 
-    opacity: 0.5; 
+    position: relative; width: 18px; height: 18px; flex-shrink: 0; opacity: 0.5; 
     display: flex; align-items: center; justify-content: center; 
-    margin: 0; 
-    
-    transition: opacity 0.3s ease, color 0.3s ease, transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
+    margin-right: 4px; margin-top: 1.5px; 
+    transition: opacity 0.3s ease, color 0.3s ease;
 }
-.outline-caret svg { width: var(--sb-caret-size, 18px); height: var(--sb-caret-size, 18px); transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.outline-caret.is-empty { opacity: 0; pointer-events: none; } 
+.outline-caret svg { width: 16px; height: 16px; transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.outline-caret.is-collapsed svg { transform: rotate(-90deg); }
+.outline-row:hover .outline-caret:not(.is-empty) svg { transform: scale(1.1); }
+.outline-row:hover .outline-caret.is-collapsed svg { transform: rotate(-90deg) scale(1.1); }
 
-.outline-caret.is-collapsed {
-    transform: translateY(-50%) rotate(-90deg);
-}
-
-.outline-row:hover .outline-caret svg {
-    transform: scale(1.1);
-}
-
-.outline-row.is-active {
-    background-color: rgba(var(--my-glow-color-rgb, 0, 122, 255), 0.15);
-    border-radius: 8px;
-    box-shadow: none; 
-}
-.outline-row.is-active .outline-caret {
-    opacity: 1;
-    color: var(--my-glow-color, #007aff);
-    filter: drop-shadow(0 0 3px rgba(var(--my-glow-color-rgb, 0, 122, 255), 0.4));
-}
-.outline-row.is-active .outline-bullet {
-    background-color: var(--my-glow-color, #007aff);
-    box-shadow: 0 0 6px 1px rgba(var(--my-glow-color-rgb, 0, 122, 255), 0.6);
-    opacity: 1; 
-}
-
-/* 【等效替换：去掉了!important，改用超高特异性选择器保证文本必亮】 */
-html body .app-container .workspace-leaf-content div.workspace-leaf-content[data-type="unified-outline-view"] .outline-row.is-active .outline-text,
-html body .app-container .workspace-leaf-content div.workspace-leaf-content[data-type="unified-outline-view"] .outline-row.is-active .outline-text * {
-    color: var(--my-glow-color, #007aff);
-    text-shadow: 0 0 5px rgba(var(--my-glow-color-rgb, 0, 122, 255), 0.4);
-}
-
-.outline-row.is-active .outline-task-checkbox {
-    border-color: var(--my-glow-color, #007aff);
-    box-shadow: 0 0 6px 1px rgba(var(--my-glow-color-rgb, 0, 122, 255), 0.6);
-    border-width: 1.5px;
-    opacity: 1; 
-}
-.outline-row.is-active .outline-task-checkbox:checked::after {
-    border-color: var(--my-glow-color, #007aff);
-}
-
-.outline-children { margin-left: 20px; border-left: 1px solid var(--background-modifier-border); padding-left: 4px; }
+.outline-children { margin-left: 24.5px; border-left: 1px solid var(--background-modifier-border); padding-left: 0px; }
 .outline-children.is-hidden { display: none; }
-.outline-text { flex-grow: 0; word-break: break-all; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.outline-text { flex-grow: 1; word-break: break-all; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
 .outline-badge { margin-left: auto; color: var(--text-faint); font-size: 0.75em; padding: 0 6px; align-self: center; flex-shrink: 0; border-radius: 10px; border: 1px solid var(--background-modifier-border); }
 
+/* 普通列表圆点排版 */
 .outline-bullet { 
-    width: var(--sb-bullet-size, 0.45em); 
-    height: var(--sb-bullet-size, 0.45em); 
-    border-radius: 50%; background-color: var(--text-faint); flex-shrink: 0; 
-    margin-left: var(--sb-bullet-margin-left, 0.475em); 
-    margin-right: var(--sb-bullet-margin-right, 0.875em); 
-    margin-top: 0.55em; 
-    transition: background-color 0.3s ease, box-shadow 0.3s ease; 
+    width: 0.45em; height: 0.45em; border-radius: 50%; background-color: var(--text-faint); flex-shrink: 0; 
+    margin-left: 0.3em; margin-right: 0.6em; margin-top: 0.55em; transition: background-color 0.3s ease, box-shadow 0.3s ease; 
 }
-
-/* ==========================================================
-   PART B: 正文列表 1-6 级等比标题化 
-   ========================================================== */
-body .list-outline-mode .cm-line.HyperMD-list-line-1:has(+ .cm-line.HyperMD-list-line-2) > span:not(.cm-formatting):not(.cm-hmd-list-indent), body .list-outline-mode .cm-line.HyperMD-list-line-1:has(.cm-foldPlaceholder) > span:not(.cm-formatting):not(.cm-hmd-list-indent) { font-size: var(--h1, 1.6em); font-weight: var(--h1-weight, 700); color: var(--h1-color, var(--text-title-h1)); }
-body .list-outline-mode .cm-line.HyperMD-list-line-1:has(+ .cm-line.HyperMD-list-line-2) .list-bullet, body .list-outline-mode .cm-line.HyperMD-list-line-1:has(.cm-foldPlaceholder) .list-bullet, body .list-outline-mode .cm-line.HyperMD-list-line-1:has(+ .cm-line.HyperMD-list-line-2) input[type="checkbox"].task-list-item-checkbox, body .list-outline-mode .cm-line.HyperMD-list-line-1:has(.cm-foldPlaceholder) input[type="checkbox"].task-list-item-checkbox, body .list-outline-mode .cm-line.HyperMD-list-line-1:has(+ .cm-line.HyperMD-list-line-2) .cm-fold-indicator, body .list-outline-mode .cm-line.HyperMD-list-line-1:has(.cm-foldPlaceholder) .cm-fold-indicator { font-size: var(--h1, 1.6em); }
-
-body .list-outline-mode .cm-line.HyperMD-list-line-2:has(+ .cm-line.HyperMD-list-line-3) > span:not(.cm-formatting):not(.cm-hmd-list-indent), body .list-outline-mode .cm-line.HyperMD-list-line-2:has(.cm-foldPlaceholder) > span:not(.cm-formatting):not(.cm-hmd-list-indent) { font-size: var(--h2, 1.35em); font-weight: var(--h2-weight, 700); color: var(--h2-color, var(--text-title-h2)); }
-body .list-outline-mode .cm-line.HyperMD-list-line-2:has(+ .cm-line.HyperMD-list-line-3) .list-bullet, body .list-outline-mode .cm-line.HyperMD-list-line-2:has(.cm-foldPlaceholder) .list-bullet, body .list-outline-mode .cm-line.HyperMD-list-line-2:has(+ .cm-line.HyperMD-list-line-3) input[type="checkbox"].task-list-item-checkbox, body .list-outline-mode .cm-line.HyperMD-list-line-2:has(.cm-foldPlaceholder) input[type="checkbox"].task-list-item-checkbox, body .list-outline-mode .cm-line.HyperMD-list-line-2:has(+ .cm-line.HyperMD-list-line-3) .cm-fold-indicator, body .list-outline-mode .cm-line.HyperMD-list-line-2:has(.cm-foldPlaceholder) .cm-fold-indicator { font-size: var(--h2, 1.35em); }
-
-body .list-outline-mode .cm-line.HyperMD-list-line-3:has(+ .cm-line.HyperMD-list-line-4) > span:not(.cm-formatting):not(.cm-hmd-list-indent), body .list-outline-mode .cm-line.HyperMD-list-line-3:has(.cm-foldPlaceholder) > span:not(.cm-formatting):not(.cm-hmd-list-indent) { font-size: var(--h3, 1.2em); font-weight: var(--h3-weight, 600); color: var(--h3-color, var(--text-title-h3)); }
-body .list-outline-mode .cm-line.HyperMD-list-line-3:has(+ .cm-line.HyperMD-list-line-4) .list-bullet, body .list-outline-mode .cm-line.HyperMD-list-line-3:has(.cm-foldPlaceholder) .list-bullet, body .list-outline-mode .cm-line.HyperMD-list-line-3:has(+ .cm-line.HyperMD-list-line-4) input[type="checkbox"].task-list-item-checkbox, body .list-outline-mode .cm-line.HyperMD-list-line-3:has(.cm-foldPlaceholder) input[type="checkbox"].task-list-item-checkbox, body .list-outline-mode .cm-line.HyperMD-list-line-3:has(+ .cm-line.HyperMD-list-line-4) .cm-fold-indicator, body .list-outline-mode .cm-line.HyperMD-list-line-3:has(.cm-foldPlaceholder) .cm-fold-indicator { font-size: var(--h3, 1.2em); }
-
-body .list-outline-mode .cm-line.HyperMD-list-line-4:has(+ .cm-line.HyperMD-list-line-5) > span:not(.cm-formatting):not(.cm-hmd-list-indent), body .list-outline-mode .cm-line.HyperMD-list-line-4:has(.cm-foldPlaceholder) > span:not(.cm-formatting):not(.cm-hmd-list-indent) { font-size: var(--h4, 1.1em); font-weight: var(--h4-weight, 600); color: var(--h4-color, var(--text-title-h4)); }
-body .list-outline-mode .cm-line.HyperMD-list-line-4:has(+ .cm-line.HyperMD-list-line-5) .list-bullet, body .list-outline-mode .cm-line.HyperMD-list-line-4:has(.cm-foldPlaceholder) .list-bullet, body .list-outline-mode .cm-line.HyperMD-list-line-4:has(+ .cm-line.HyperMD-list-line-5) input[type="checkbox"].task-list-item-checkbox, body .list-outline-mode .cm-line.HyperMD-list-line-4:has(.cm-foldPlaceholder) input[type="checkbox"].task-list-item-checkbox, body .list-outline-mode .cm-line.HyperMD-list-line-4:has(+ .cm-line.HyperMD-list-line-5) .cm-fold-indicator, body .list-outline-mode .cm-line.HyperMD-list-line-4:has(.cm-foldPlaceholder) .cm-fold-indicator { font-size: var(--h4, 1.1em); }
-
-body .list-outline-mode .cm-line.HyperMD-list-line-5:has(+ .cm-line.HyperMD-list-line-6) > span:not(.cm-formatting):not(.cm-hmd-list-indent), body .list-outline-mode .cm-line.HyperMD-list-line-5:has(.cm-foldPlaceholder) > span:not(.cm-formatting):not(.cm-hmd-list-indent) { font-size: var(--h5, 1.0em); font-weight: var(--h5-weight, 500); color: var(--h5-color, var(--text-title-h5)); }
-body .list-outline-mode .cm-line.HyperMD-list-line-5:has(+ .cm-line.HyperMD-list-line-6) .list-bullet, body .list-outline-mode .cm-line.HyperMD-list-line-5:has(.cm-foldPlaceholder) .list-bullet, body .list-outline-mode .cm-line.HyperMD-list-line-5:has(+ .cm-line.HyperMD-list-line-6) input[type="checkbox"].task-list-item-checkbox, body .list-outline-mode .cm-line.HyperMD-list-line-5:has(.cm-foldPlaceholder) input[type="checkbox"].task-list-item-checkbox, body .list-outline-mode .cm-line.HyperMD-list-line-5:has(+ .cm-line.HyperMD-list-line-6) .cm-fold-indicator, body .list-outline-mode .cm-line.HyperMD-list-line-5:has(.cm-foldPlaceholder) .cm-fold-indicator { font-size: var(--h5, 1.0em); }
-
-body .list-outline-mode .cm-line.HyperMD-list-line-6:has(+ .cm-line.HyperMD-list-line-7) > span:not(.cm-formatting):not(.cm-hmd-list-indent), body .list-outline-mode .cm-line.HyperMD-list-line-6:has(.cm-foldPlaceholder) > span:not(.cm-formatting):not(.cm-hmd-list-indent) { font-size: var(--h6, 0.95em); font-weight: var(--h6-weight, 500); color: var(--h6-color, var(--text-title-h6)); opacity: 0.8; }
-body .list-outline-mode .cm-line.HyperMD-list-line-6:has(+ .cm-line.HyperMD-list-line-7) .list-bullet, body .list-outline-mode .cm-line.HyperMD-list-line-6:has(.cm-foldPlaceholder) .list-bullet, body .list-outline-mode .cm-line.HyperMD-list-line-6:has(+ .cm-line.HyperMD-list-line-7) input[type="checkbox"].task-list-item-checkbox, body .list-outline-mode .cm-line.HyperMD-list-line-6:has(.cm-foldPlaceholder) input[type="checkbox"].task-list-item-checkbox, body .list-outline-mode .cm-line.HyperMD-list-line-6:has(+ .cm-line.HyperMD-list-line-7) .cm-fold-indicator, body .list-outline-mode .cm-line.HyperMD-list-line-6:has(.cm-foldPlaceholder) .cm-fold-indicator { font-size: var(--h6, 0.95em); }
 
 
 /* ==========================================================
-   🚀 PART C: 数学级中心锚定架构 
-   【完全回归 Obsidian 原生】
+   🚀 PART C: 侧边栏任务复选框 - 彻底放权与物理占位微调
    ========================================================== */
-
-/* --------------------------------------------------------
-   区域 1：【正文】折叠三角 (完全原生，无任何干预)
-   -------------------------------------------------------- */
-
-/* --------------------------------------------------------
-   区域 2：【正文】无序列表圆点 
-   -------------------------------------------------------- */
-html body .app-container .workspace-leaf-content .markdown-source-view.mod-cm6.list-outline-mode .cm-line .list-bullet {
-    color: transparent; background: transparent; position: relative;
-    display: inline-block; 
-    width: 0.5em; 
-    margin-left: 3.2px; 
+div.workspace-leaf-content[data-type="unified-outline-view"] .outline-row.task-list-item { gap: 6px; }
+div.workspace-leaf-content[data-type="unified-outline-view"] .outline-row .task-list-item-checkbox {
+    margin: 0; margin-top: 3.5px; cursor: pointer; flex-shrink: 0;
 }
-html body .app-container .workspace-leaf-content .markdown-source-view.mod-cm6.list-outline-mode .cm-line .list-bullet::after {
-    content: ""; display: block; position: absolute;
-    left: 0%; top: 50%; transform: translate(-50%, -50%); 
-    width: 0.45em; height: 0.45em; 
-    border-radius: 50%; background-color: var(--text-faint); border: none;
+
+
+/* ==========================================================
+   🚀 PART D: 正文列表 1-6 级等比标题化增强 
+   ========================================================== */
+/* 【2026-11-03 第19轮修复】正文"续行"被误标题化（整行变红/变大）
+   Obsidian 的 hypermd 语法模式会给"列表项里的续行 / Tab 缩进的段落"也加上行级 class：
+     HyperMD-list-line + HyperMD-list-line-<N> + HyperMD-list-line-nobullet（无圆点）
+   而且 Tab 缩进的续行算层级时用的是字符位置、不是展开后的列宽，会被算成"浅一级"。
+   原规则只看 :has(+ 下一级列表行)，于是"续行 + 紧随其后的列表项"会被误判成"有子节点的标题行"。
+   这里给 1-6 级全部加 :not(.HyperMD-list-line-nobullet)：只有真正带列表标记的行参与标题化。 */
+body .list-outline-mode .cm-line.HyperMD-list-line-1:not(.HyperMD-list-line-nobullet):has(+ .cm-line.HyperMD-list-line-2) > span:not(.cm-formatting):not(.cm-hmd-list-indent), body .list-outline-mode .cm-line.HyperMD-list-line-1:not(.HyperMD-list-line-nobullet):has(.cm-foldPlaceholder) > span:not(.cm-formatting):not(.cm-hmd-list-indent) { font-size: var(--h1, 1.6em); font-weight: var(--h1-weight, 700); color: var(--h1-color, var(--text-title-h1)); }
+body .list-outline-mode .cm-line.HyperMD-list-line-1:not(.HyperMD-list-line-nobullet):has(+ .cm-line.HyperMD-list-line-2) .list-bullet, body .list-outline-mode .cm-line.HyperMD-list-line-1:not(.HyperMD-list-line-nobullet):has(.cm-foldPlaceholder) .list-bullet, body .list-outline-mode .cm-line.HyperMD-list-line-1:not(.HyperMD-list-line-nobullet):has(+ .cm-line.HyperMD-list-line-2) input[type="checkbox"].task-list-item-checkbox, body .list-outline-mode .cm-line.HyperMD-list-line-1:not(.HyperMD-list-line-nobullet):has(.cm-foldPlaceholder) input[type="checkbox"].task-list-item-checkbox, body .list-outline-mode .cm-line.HyperMD-list-line-1:not(.HyperMD-list-line-nobullet):has(+ .cm-line.HyperMD-list-line-2) .cm-fold-indicator, body .list-outline-mode .cm-line.HyperMD-list-line-1:not(.HyperMD-list-line-nobullet):has(.cm-foldPlaceholder) .cm-fold-indicator { font-size: var(--h1, 1.6em); }
+body .list-outline-mode .cm-line.HyperMD-list-line-2:not(.HyperMD-list-line-nobullet):has(+ .cm-line.HyperMD-list-line-3) > span:not(.cm-formatting):not(.cm-hmd-list-indent), body .list-outline-mode .cm-line.HyperMD-list-line-2:not(.HyperMD-list-line-nobullet):has(.cm-foldPlaceholder) > span:not(.cm-formatting):not(.cm-hmd-list-indent) { font-size: var(--h2, 1.35em); font-weight: var(--h2-weight, 700); color: var(--h2-color, var(--text-title-h2)); }
+body .list-outline-mode .cm-line.HyperMD-list-line-2:not(.HyperMD-list-line-nobullet):has(+ .cm-line.HyperMD-list-line-3) .list-bullet, body .list-outline-mode .cm-line.HyperMD-list-line-2:not(.HyperMD-list-line-nobullet):has(.cm-foldPlaceholder) .list-bullet, body .list-outline-mode .cm-line.HyperMD-list-line-2:not(.HyperMD-list-line-nobullet):has(+ .cm-line.HyperMD-list-line-3) input[type="checkbox"].task-list-item-checkbox, body .list-outline-mode .cm-line.HyperMD-list-line-2:not(.HyperMD-list-line-nobullet):has(.cm-foldPlaceholder) input[type="checkbox"].task-list-item-checkbox, body .list-outline-mode .cm-line.HyperMD-list-line-2:not(.HyperMD-list-line-nobullet):has(+ .cm-line.HyperMD-list-line-3) .cm-fold-indicator, body .list-outline-mode .cm-line.HyperMD-list-line-2:not(.HyperMD-list-line-nobullet):has(.cm-foldPlaceholder) .cm-fold-indicator { font-size: var(--h2, 1.35em); }
+body .list-outline-mode .cm-line.HyperMD-list-line-3:not(.HyperMD-list-line-nobullet):has(+ .cm-line.HyperMD-list-line-4) > span:not(.cm-formatting):not(.cm-hmd-list-indent), body .list-outline-mode .cm-line.HyperMD-list-line-3:not(.HyperMD-list-line-nobullet):has(.cm-foldPlaceholder) > span:not(.cm-formatting):not(.cm-hmd-list-indent) { font-size: var(--h3, 1.2em); font-weight: var(--h3-weight, 600); color: var(--h3-color, var(--text-title-h3)); }
+body .list-outline-mode .cm-line.HyperMD-list-line-3:not(.HyperMD-list-line-nobullet):has(+ .cm-line.HyperMD-list-line-4) .list-bullet, body .list-outline-mode .cm-line.HyperMD-list-line-3:not(.HyperMD-list-line-nobullet):has(.cm-foldPlaceholder) .list-bullet, body .list-outline-mode .cm-line.HyperMD-list-line-3:not(.HyperMD-list-line-nobullet):has(+ .cm-line.HyperMD-list-line-4) input[type="checkbox"].task-list-item-checkbox, body .list-outline-mode .cm-line.HyperMD-list-line-3:not(.HyperMD-list-line-nobullet):has(.cm-foldPlaceholder) input[type="checkbox"].task-list-item-checkbox, body .list-outline-mode .cm-line.HyperMD-list-line-3:not(.HyperMD-list-line-nobullet):has(+ .cm-line.HyperMD-list-line-4) .cm-fold-indicator, body .list-outline-mode .cm-line.HyperMD-list-line-3:not(.HyperMD-list-line-nobullet):has(.cm-foldPlaceholder) .cm-fold-indicator { font-size: var(--h3, 1.2em); }
+body .list-outline-mode .cm-line.HyperMD-list-line-4:not(.HyperMD-list-line-nobullet):has(+ .cm-line.HyperMD-list-line-5) > span:not(.cm-formatting):not(.cm-hmd-list-indent), body .list-outline-mode .cm-line.HyperMD-list-line-4:not(.HyperMD-list-line-nobullet):has(.cm-foldPlaceholder) > span:not(.cm-formatting):not(.cm-hmd-list-indent) { font-size: var(--h4, 1.1em); font-weight: var(--h4-weight, 600); color: var(--h4-color, var(--text-title-h4)); }
+body .list-outline-mode .cm-line.HyperMD-list-line-4:not(.HyperMD-list-line-nobullet):has(+ .cm-line.HyperMD-list-line-5) .list-bullet, body .list-outline-mode .cm-line.HyperMD-list-line-4:not(.HyperMD-list-line-nobullet):has(.cm-foldPlaceholder) .list-bullet, body .list-outline-mode .cm-line.HyperMD-list-line-4:not(.HyperMD-list-line-nobullet):has(+ .cm-line.HyperMD-list-line-5) input[type="checkbox"].task-list-item-checkbox, body .list-outline-mode .cm-line.HyperMD-list-line-4:not(.HyperMD-list-line-nobullet):has(.cm-foldPlaceholder) input[type="checkbox"].task-list-item-checkbox, body .list-outline-mode .cm-line.HyperMD-list-line-4:not(.HyperMD-list-line-nobullet):has(+ .cm-line.HyperMD-list-line-5) .cm-fold-indicator, body .list-outline-mode .cm-line.HyperMD-list-line-4:not(.HyperMD-list-line-nobullet):has(.cm-foldPlaceholder) .cm-fold-indicator { font-size: var(--h4, 1.1em); }
+body .list-outline-mode .cm-line.HyperMD-list-line-5:not(.HyperMD-list-line-nobullet):has(+ .cm-line.HyperMD-list-line-6) > span:not(.cm-formatting):not(.cm-hmd-list-indent), body .list-outline-mode .cm-line.HyperMD-list-line-5:not(.HyperMD-list-line-nobullet):has(.cm-foldPlaceholder) > span:not(.cm-formatting):not(.cm-hmd-list-indent) { font-size: var(--h5, 1.0em); font-weight: var(--h5-weight, 500); color: var(--h5-color, var(--text-title-h5)); }
+body .list-outline-mode .cm-line.HyperMD-list-line-5:not(.HyperMD-list-line-nobullet):has(+ .cm-line.HyperMD-list-line-6) .list-bullet, body .list-outline-mode .cm-line.HyperMD-list-line-5:not(.HyperMD-list-line-nobullet):has(.cm-foldPlaceholder) .list-bullet, body .list-outline-mode .cm-line.HyperMD-list-line-5:not(.HyperMD-list-line-nobullet):has(+ .cm-line.HyperMD-list-line-6) input[type="checkbox"].task-list-item-checkbox, body .list-outline-mode .cm-line.HyperMD-list-line-5:not(.HyperMD-list-line-nobullet):has(.cm-foldPlaceholder) input[type="checkbox"].task-list-item-checkbox, body .list-outline-mode .cm-line.HyperMD-list-line-5:not(.HyperMD-list-line-nobullet):has(+ .cm-line.HyperMD-list-line-6) .cm-fold-indicator, body .list-outline-mode .cm-line.HyperMD-list-line-5:not(.HyperMD-list-line-nobullet):has(.cm-foldPlaceholder) .cm-fold-indicator { font-size: var(--h5, 1.0em); }
+body .list-outline-mode .cm-line.HyperMD-list-line-6:not(.HyperMD-list-line-nobullet):has(+ .cm-line.HyperMD-list-line-7) > span:not(.cm-formatting):not(.cm-hmd-list-indent), body .list-outline-mode .cm-line.HyperMD-list-line-6:not(.HyperMD-list-line-nobullet):has(.cm-foldPlaceholder) > span:not(.cm-formatting):not(.cm-hmd-list-indent) { font-size: var(--h6, 0.95em); font-weight: var(--h6-weight, 500); color: var(--h6-color, var(--text-title-h6)); opacity: 0.8; }
+
+/* 正文普通列表原点隐形渲染支持 */
+html body .app-container .workspace-leaf-content .markdown-source-view.mod-cm6.list-outline-mode .cm-line:not(.HyperMD-task-line) .list-bullet {
+    color: transparent; background: transparent; position: relative; display: inline-block; width: 0.5em; margin-left: 3.2px; 
+}
+html body .app-container .workspace-leaf-content .markdown-source-view.mod-cm6.list-outline-mode .cm-line:not(.HyperMD-task-line) .list-bullet::after {
+    content: ""; display: block; position: absolute; left: 0%; top: 50%; transform: translate(-50%, -50%); 
+    width: 0.45em; height: 0.45em; border-radius: 50%; background-color: var(--text-faint); border: none;
     transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* --------------------------------------------------------
-   区域 3：【正文】待办事项 (复选框) 
-   -------------------------------------------------------- */
-html body .app-container .workspace-leaf-content .markdown-source-view.mod-cm6.list-outline-mode .cm-line.HyperMD-task-line .list-bullet { 
-    display: none; 
-}
-
-html body .app-container .workspace-leaf-content .markdown-source-view.mod-cm6.list-outline-mode .cm-line.HyperMD-task-line input[type="checkbox"].task-list-item-checkbox,
-html body .app-container .workspace-leaf-content .markdown-source-view.mod-cm6.list-outline-mode .cm-line.HyperMD-task-line input[type="checkbox"].task-list-item-checkbox:checked {
-    position: relative; 
-    margin-left: 3.2px; 
-    transform: translateX(50%); 
-    margin-right: 10px; 
-    vertical-align: middle; top: -0.05em; 
-    appearance: none; -webkit-appearance: none;
-    width: 0.8em; height: 0.8em; 
-    border: 1.5px solid var(--text-muted); border-radius: 4px;
-    cursor: pointer; background-color: transparent;
-    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-html body .app-container .workspace-leaf-content .markdown-source-view.mod-cm6.list-outline-mode .cm-line.HyperMD-task-line > span:not(.cm-formatting):not(.cm-hmd-list-indent) {
-    padding-left: 0px; 
-}
+/* 隐藏正文任务原生多余圆点 */
+html body .app-container .workspace-leaf-content .markdown-source-view.mod-cm6.list-outline-mode .cm-line.HyperMD-task-line .list-bullet { display: none; }
+html body .app-container .workspace-leaf-content .markdown-source-view.mod-cm6.list-outline-mode .cm-line.HyperMD-task-line > span:not(.cm-formatting):not(.cm-hmd-list-indent) { padding-left: 0px; }
 
 
 /* ==========================================================
-   PART D 剩余部分: 侧边栏待办事项 完美对勾
+   PART E: 编辑体验与发光聚焦效果 (安全护航)
    ========================================================== */
-html body .app-container .workspace-leaf-content[data-type="unified-outline-view"] .outline-row .outline-task-checkbox {
-    appearance: none; -webkit-appearance: none; flex-shrink: 0; 
-    width: var(--sb-checkbox-size, 0.8em); 
-    height: var(--sb-checkbox-size, 0.8em); 
-    border: 1.5px solid var(--text-muted); border-radius: 4px; 
-    cursor: pointer; background-color: transparent;
-    background-image: none; -webkit-mask-image: none;
-    
-    margin-left: var(--sb-checkbox-margin-left, 0.3em); 
-    margin-right: var(--sb-checkbox-margin-right, 0.7em); 
-    position: relative; top: 0.4em; 
-    box-sizing: border-box;
-    transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease; 
-}
+.outline-row.is-active { background-color: rgba(var(--my-glow-color-rgb, 0, 122, 255), 0.15); border-radius: 8px; box-shadow: none; }
+.outline-row.is-active .outline-caret { opacity: 1; color: var(--my-glow-color, #007aff); filter: drop-shadow(0 0 3px rgba(var(--my-glow-color-rgb, 0, 122, 255), 0.4)); }
+.outline-row.is-active .outline-bullet { background-color: var(--my-glow-color, #007aff); box-shadow: 0 0 6px 1px rgba(var(--my-glow-color-rgb, 0, 122, 255), 0.6); opacity: 1; }
 
-html body .app-container .workspace-leaf-content[data-type="unified-outline-view"] .outline-row .outline-task-checkbox:checked {
-    background-color: transparent;
-    border-color: var(--text-faint); 
-    box-shadow: none;
-}
+html body .app-container .workspace-leaf-content div.workspace-leaf-content[data-type="unified-outline-view"] .outline-row.is-active .outline-text,
+html body .app-container .workspace-leaf-content div.workspace-leaf-content[data-type="unified-outline-view"] .outline-row.is-active .outline-text * { color: var(--my-glow-color, #007aff); text-shadow: 0 0 5px rgba(var(--my-glow-color-rgb, 0, 122, 255), 0.4); }
 
-html body .app-container .workspace-leaf-content[data-type="unified-outline-view"] .outline-row .outline-task-checkbox:checked::after { 
-    content: ""; 
-    display: block; 
-    position: absolute; 
-    top: 10%; 
-    left: 25%; 
-    width: 50%; 
-    height: 65%; 
-    border: solid var(--text-faint); 
-    border-width: 0 0.12em 0.12em 0; 
-    transform: rotate(45deg); 
-    background-color: transparent; 
-    -webkit-mask-image: none; 
-    box-sizing: border-box;
-    transition: border-color 0.3s ease;
-}
-
-/* ==========================================================
-   PART E: 发光修复 (完全移除了 !important)
-   ========================================================== */
-div.workspace-leaf-content[data-type="unified-outline-view"] .outline-row.is-active { background-color: var(--background-modifier-hover); }
-
-html body .app-container .workspace-leaf-content div.workspace-leaf-content[data-type="unified-outline-view"] .outline-row.is-active .heading-text, 
-html body .app-container .workspace-leaf-content div.workspace-leaf-content[data-type="unified-outline-view"] .outline-row.is-active .outline-text, 
-html body .app-container .workspace-leaf-content div.workspace-leaf-content[data-type="unified-outline-view"] .outline-row.is-active .outline-text * { 
-    color: var(--my-glow-color, #007aff); 
-    text-shadow: 0 0 5px rgba(var(--my-glow-color-rgb, 0, 122, 255), 0.4); 
-}
-
-html body .app-container .workspace-leaf-content .markdown-source-view.mod-cm6.list-outline-mode .cm-line.cm-active .list-bullet::after, 
-html body .app-container .workspace-leaf-content div.workspace-leaf-content[data-type="unified-outline-view"] .outline-row.list-row.is-active .outline-bullet { 
-    background-color: var(--my-glow-color, #007aff); 
+/* 仅在不干扰主题的基础上位移添加微弱光晕 */
+html body .app-container .workspace-leaf-content div.workspace-leaf-content[data-type="unified-outline-view"] .outline-row.is-active .task-list-item-checkbox { 
     box-shadow: 0 0 6px 1px rgba(var(--my-glow-color-rgb, 0, 122, 255), 0.6); 
-    border: none;
-    opacity: 1; 
 }
 
-html body .app-container .workspace-leaf-content .markdown-source-view.mod-cm6.list-outline-mode .cm-line.cm-active.HyperMD-task-line input[type="checkbox"].task-list-item-checkbox, 
-html body .app-container .workspace-leaf-content div.workspace-leaf-content[data-type="unified-outline-view"] .outline-row.is-active .outline-task-checkbox { 
-    border-color: var(--my-glow-color, #007aff); 
-    box-shadow: 0 0 6px 1px rgba(var(--my-glow-color-rgb, 0, 122, 255), 0.6); 
-    border-width: 1.5px;
-    opacity: 1; 
-}
-
-html body .app-container .workspace-leaf-content .markdown-source-view.mod-cm6.list-outline-mode input[type="checkbox"].task-list-item-checkbox:hover, 
-html body .app-container .workspace-leaf-content div.workspace-leaf-content[data-type="unified-outline-view"] .outline-row .outline-task-checkbox:hover { 
-    border-color: var(--text-normal); transform: scale(1.08) translateX(-45%) translateY(-1px); 
-}
-
-html body .app-container .workspace-leaf-content .markdown-source-view.mod-cm6.list-outline-mode .cm-line:not(.cm-active) input[type="checkbox"].task-list-item-checkbox:checked, 
-html body .app-container .workspace-leaf-content div.workspace-leaf-content[data-type="unified-outline-view"] .outline-row:not(.is-active) .outline-task-checkbox:checked { 
-    background-color: transparent; border-color: var(--text-faint); box-shadow: none; opacity: 0.6; 
-}
-
-html body .app-container .workspace-leaf-content .markdown-source-view.mod-cm6.list-outline-mode input[type="checkbox"].task-list-item-checkbox:checked::after, 
-html body .app-container .workspace-leaf-content div.workspace-leaf-content[data-type="unified-outline-view"] .outline-row .outline-task-checkbox:checked::after { 
-    content: ""; display: block; position: absolute; top: 10%; left: 25%; width: 50%; height: 65%; 
-    border: solid var(--text-faint); border-width: 0 0.12em 0.12em 0; transform: rotate(45deg); background-color: transparent; -webkit-mask-image: none; box-sizing: border-box;
-}
-
-html body .app-container .workspace-leaf-content .markdown-source-view.mod-cm6.list-outline-mode .cm-line.HyperMD-task-line[data-task]:not([data-task=" "]) { text-decoration: none; color: var(--text-muted); }
-html body .app-container .workspace-leaf-content .markdown-source-view.mod-cm6.list-outline-mode .cm-line.HyperMD-task-line[data-task]:not([data-task=" "]) > span:not(.cm-formatting):not(.cm-hmd-list-indent):not(.list-bullet):not(.cm-fold-indicator) { 
-    background-image: linear-gradient(to bottom, transparent 48%, var(--text-muted) 48%, var(--text-muted) 52%, transparent 52%); 
-    background-size: 100% 100%; background-repeat: no-repeat; background-position: center; color: var(--text-muted); opacity: 0.65; 
-}
-html body .app-container .workspace-leaf-content div.workspace-leaf-content[data-type="unified-outline-view"] .outline-row.is-completed .outline-text { 
-    text-decoration: none; background-image: linear-gradient(to bottom, transparent 48%, var(--text-muted) 48%, var(--text-muted) 52%, transparent 52%); 
-    background-size: 100% 100%; background-repeat: no-repeat; background-position: center; color: var(--text-muted); opacity: 0.65; 
-}
-
-/* ==========================================================
-   PART F: 非列表文本沉浸式指示条
-   ========================================================== */
+/* 正文段落前的沉浸式聚焦背板发光指示线 */
 html body .app-container .workspace-leaf-content .markdown-source-view.mod-cm6.list-outline-mode .cm-line.cm-active:not(.HyperMD-list-line) { 
     position: relative; background-color: rgba(var(--my-glow-color-rgb, 0, 122, 255), 0.05); border-radius: 4px; 
 }
@@ -317,101 +154,369 @@ html body .app-container .workspace-leaf-content .markdown-source-view.mod-cm6.l
     background-color: var(--my-glow-color, #007aff); box-shadow: 0 0 6px rgba(var(--my-glow-color-rgb, 0, 122, 255), 0.5); z-index: 1;
 }
 
-/* ---------- 🆕 白板大纲样式 ---------- */
-.outline-row.canvas-row {
-    align-items: center;
-    padding: 6px 8px;
+
+/* ==========================================================
+   PART F: 白板大纲专属样式
+   ========================================================== */
+.outline-row.canvas-row { align-items: center; padding: 6px 8px; }
+.canvas-icon { display: flex; align-items: center; justify-content: center; width: 16px; height: 16px; margin-right: 4px; color: var(--text-muted); flex-shrink: 0; }
+.canvas-icon svg { width: 14px; height: 14px; stroke-width: 2px; }
+.outline-text.canvas-text { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-normal); }
+.outline-row.canvas-row.is-canvas-group .canvas-text { font-weight: 600; color: var(--text-accent); }
+.outline-row.canvas-row .outline-caret { left: 3px; top: 45%; }
+div.workspace-leaf-content[data-type="unified-outline-view"] .outline-row.canvas-row.is-active .canvas-text,
+div.workspace-leaf-content[data-type="unified-outline-view"] .outline-row.canvas-row.is-active .canvas-icon {
+    color: var(--my-glow-color); text-shadow: 0 0 5px rgba(var(--my-glow-color), 0.3);
 }
-.canvas-icon {
+
+/* ===== 2026-10-26 性能版追加修复 ===== */
+/* 说明：这两段只做"尺寸/对齐"的规范化，不改配色与结构。
+   如需回退：删掉本标记之后的所有内容即可。 */
+
+/* ---- 修复 A：正文任务复选框不随「列表标题化」字号缩放 ----
+   原 PART D 让"有子节点的行"按 h1~h6 放大字号，并把 checkbox 也一起放大，
+   导致父任务（有子节点）的框比叶子任务大/位置偏 → 视觉上不对齐。
+   这里用更高优先级把它拉回正文尺寸，并统一垂直对齐。 */
+html body .app-container .workspace-leaf-content
+    .markdown-source-view.mod-cm6.list-outline-mode
+    .cm-line.HyperMD-task-line input[type="checkbox"].task-list-item-checkbox {
+    font-size: var(--font-text-size, 16px);
+    width: 1.05em;
+    height: 1.05em;
+    vertical-align: -0.16em;
+    margin-inline-start: 0;
+}
+
+/* ---- 修复 B：侧边栏大纲里的任务复选框收敛尺寸 ----
+   侧边栏行字号是 --font-ui-small，但主题的 checkbox 尺寸可能更大，
+   在两列布局里显得臃肿。这里显式给 15px 并固定不伸缩。 */
+div.workspace-leaf-content[data-type="unified-outline-view"]
+    .outline-root-container .outline-row .task-list-item-checkbox {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 auto;
+    margin-top: 3px;
+    margin-inline-start: 0;
+    margin-inline-end: 0;
+}
+
+/* ---- 说明 ----
+   关于"有子节点却不变成标题色"：那是笔记缩进问题（子行缩进 9 应为 10），
+   解析器不认父子关系，CSS 无法补救。见 probe/缩进修复清单.md。 */
+
+/* ===== 2026-10-26 第3轮：复选框布局修复 ===== */
+/* 现象：侧边栏里"有子节点的任务"，折叠三角与复选框叠在一起；勾选标记偏移、看不清。
+   原因猜测：主题/全局样式给 .task-list-item-checkbox 用了阅读视图的负外边距或定位，
+   而侧边栏是 flex 行（折叠三角 + 复选框 + 文本），负边距会把框推到三角上。
+   这里在侧边栏作用域内把外边距与定位拉回正常流。 */
+
+div.workspace-leaf-content[data-type="unified-outline-view"]
+    .outline-root-container .outline-row > .outline-caret {
+    flex: 0 0 18px;
+    margin-inline-end: 4px;
+}
+
+div.workspace-leaf-content[data-type="unified-outline-view"]
+    .outline-root-container .outline-row .task-list-item-checkbox {
+    position: static;
+    inset: auto;
+    flex: 0 0 auto;
+    margin-inline-start: 0;
+    margin-inline-end: 0;
+    margin-block-start: 0;
+    margin-block-end: 0;
+    align-self: center;      /* 与行内文字垂直居中，而不是贴顶 */
+}
+
+/* 勾选态兜底：若主题未给标记色，至少保证深色主题下可见。
+   只在侧边栏生效，不影响正文。 */
+div.workspace-leaf-content[data-type="unified-outline-view"]
+    .outline-root-container .outline-row .task-list-item-checkbox:checked {
+    border-color: var(--interactive-accent, var(--text-accent, #7aa2f7));
+    background-color: var(--interactive-accent, var(--text-accent, #7aa2f7));
+}
+
+/* ===== 2026-10-26 第4轮：进行中半填充 + 折叠过渡 ===== */
+/* ============================================================
+   A. 侧边栏：进行中 [/] 显示"半填充"，不再画勾
+   （复选框的 data-task 属性由 main.js 写入；勾通常由主题/核心用 ::after 画）
+   ============================================================ */
+div.workspace-leaf-content[data-type="unified-outline-view"]
+    .outline-root-container .outline-row
+    input.task-list-item-checkbox[data-task="/"] {
+    background: linear-gradient(90deg,
+        var(--interactive-accent, var(--text-accent, #7aa2f7)) 0 50%,
+        transparent 50% 100%);
+    background-color: transparent;
+    border-color: var(--interactive-accent, var(--text-accent, #7aa2f7));
+    box-sizing: border-box;
+}
+/* 半填充时隐藏勾（核心或主题若用伪元素画勾） */
+div.workspace-leaf-content[data-type="unified-outline-view"]
+    .outline-root-container .outline-row
+    input.task-list-item-checkbox[data-task="/"]::after,
+div.workspace-leaf-content[data-type="unified-outline-view"]
+    .outline-root-container .outline-row
+    input.task-list-item-checkbox[data-task="/"]::before {
+    content: none;
+    display: none;
+}
+
+/* ============================================================
+   B. 侧边栏折叠动画
+   过渡由 main.js 在点击时按"实际高度"内联设置（max-height 0 ↔ 实测高度），
+   这里只保证内容不会溢出、并让折叠箭头转动更顺。
+   ============================================================ */
+div.workspace-leaf-content[data-type="unified-outline-view"] .outline-children {
+    overflow-anchor: none;
+}
+div.workspace-leaf-content[data-type="unified-outline-view"] .outline-caret svg {
+    transition: transform 200ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* ============================================================
+   C. 正文折叠：只能做到"微动效"
+   ⚠️ 编辑器折叠是 Obsidian/CM6 原生行为：被折的行直接从渲染中移除，
+      无法对"消失的行"做高度过渡。这里能让过渡的是：
+      ① 折叠占位符的出现/消失；② 折叠箭头旋转；③ 标题化字号/颜色的变化。
+   ============================================================ */
+body .list-outline-mode .cm-foldPlaceholder {
+    transition: opacity 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+body .list-outline-mode .cm-fold-indicator svg,
+body .list-outline-mode .cm-fold-indicator .collapse-indicator svg {
+    transition: transform 200ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+/* 列表标题化：折叠会让父行"突然从大字变回小字"，给它一个短过渡 */
+body .list-outline-mode .cm-line.HyperMD-list-line-1 > span:not(.cm-formatting):not(.cm-hmd-list-indent),
+body .list-outline-mode .cm-line.HyperMD-list-line-2 > span:not(.cm-formatting):not(.cm-hmd-list-indent),
+body .list-outline-mode .cm-line.HyperMD-list-line-3 > span:not(.cm-formatting):not(.cm-hmd-list-indent),
+body .list-outline-mode .cm-line.HyperMD-list-line-4 > span:not(.cm-formatting):not(.cm-hmd-list-indent),
+body .list-outline-mode .cm-line.HyperMD-list-line-5 > span:not(.cm-formatting):not(.cm-hmd-list-indent),
+body .list-outline-mode .cm-line.HyperMD-list-line-6 > span:not(.cm-formatting):not(.cm-hmd-list-indent) {
+    transition: font-size 150ms ease, color 150ms ease;
+}
+
+/* ===== 2026-10-26 第5轮：首行对齐 + 任务行折叠三角 ===== */
+/* ============================================================
+   A. 侧边栏复选框：对齐"首行"，不再随段落（多行文本）垂直居中
+   第3轮曾设 align-self: center，导致两行文本时复选框落在中间；这里改回顶部对齐，
+   再用 margin-block-start 做视觉微调（数值可按字体大小微调）。
+   ============================================================ */
+div.workspace-leaf-content[data-type="unified-outline-view"]
+    .outline-root-container .outline-row .task-list-item-checkbox {
+    align-self: flex-start;
+    margin-block-start: 3px;
+    margin-block-end: 0;
+}
+/* 折叠三角同样对齐首行（原文已有 margin-top: 1.5px，这里统一一下） */
+div.workspace-leaf-content[data-type="unified-outline-view"]
+    .outline-root-container .outline-row > .outline-caret {
+    align-self: flex-start;
+    margin-block-start: 1.5px;
+}
+
+/* ============================================================
+   B. 正文（Live Preview）任务行的折叠三角：视觉左移，避开复选框
+   依据 Obsidian 自带 CSS：
+     · 非任务行：padding-inline-end + inset-inline-end 负值 → 指示器右移盖在圆点上；
+     · 任务行：padding 0 → 停在行首，与复选框位置重叠。
+   这里只对"任务行"做 transform 位移：
+     · transform 不改变布局宽度，因此**无序列表行的折叠三角间距完全不受影响**；
+     · 若左移量不合适，只需改下面这一个数值（-1.05em → -0.8em / -1.3em）。
+   ============================================================ */
+body .list-outline-mode .cm-line.HyperMD-task-line .cm-fold-indicator .collapse-indicator {
+    transform: translateX(-1.05em);
+}
+/* 折叠后（is-collapsed）同样保持这个位移 */
+body .list-outline-mode .cm-line.HyperMD-task-line.is-collapsed .cm-fold-indicator .collapse-indicator,
+body .list-outline-mode .cm-line.HyperMD-task-line .cm-fold-indicator.is-collapsed .collapse-indicator {
+    transform: translateX(-1.05em);
+}
+
+/* ===== 2026-10-26 第6轮：正文折叠占位符入场 ===== */
+/* 正文折叠是 CM6 原生行为：被折的行从渲染树移除，无法做高度过渡。
+   能补的只有"折叠结果"的入场效果：占位符浮现 + 箭头旋转（箭头已在第4轮加过渡）。 */
+@keyframes outline-fold-in {
+    from { opacity: 0; transform: scale(0.92); }
+    to   { opacity: 1; transform: none; }
+}
+body .list-outline-mode .cm-foldPlaceholder {
+    animation: outline-fold-in 150ms ease-out both;
+}
+
+/* ===== 2026-10-26 第7轮：折叠动画性能隔离 ===== */
+/* 折叠动画期间（main.js 会给 .outline-root-container 所在的视图加 .outline-animating）：
+   1) 给每个节点加 layout/style containment —— 父容器高度逐帧变化时，只更新节点位置，
+      不重新计算每个节点内部的布局。侧边栏节点上千时，这是掉帧的主因之一；
+   2) 临时关掉头部 sticky + backdrop-filter —— 逐帧重排/重绘时 blur 非常贵。
+   动画结束 main.js 会立刻移除 .outline-animating，样式自动恢复。 */
+
+div.workspace-leaf-content[data-type="unified-outline-view"]
+    .outline-animating .outline-node {
+    contain: layout style;
+}
+
+div.workspace-leaf-content[data-type="unified-outline-view"]
+    .outline-animating .outline-header-container {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+/* 动画期间不做行悬停位移/背景过渡，减少额外的绘制 */
+div.workspace-leaf-content[data-type="unified-outline-view"]
+    .outline-animating .outline-row {
+    transition: none;
+}
+
+/* ===== 2026-10-26 第13轮：节点级布局隔离（降低重排成本） ===== */
+/* 目的：把每个 .outline-node 的内部布局隔离出来。
+   这样父容器高度变化（折叠动画、或任何 reflow）时，浏览器只需更新节点位置，
+   不必重新计算每个节点内部的布局 —— 对 967 行的侧边栏是数量级差别。
+   只加 layout/style，不加 paint：不会裁剪发光/阴影，视觉不变。 */
+div.workspace-leaf-content[data-type="unified-outline-view"]
+    .outline-root-container .outline-node {
+    contain: layout style;
+}
+\n
+/* ===== 2026-10-26 第14轮：虚拟化渲染样式 ===== */
+/* 虚拟化模式：只渲染视口附近的行，行固定 22px、单行省略号。
+   这些行是绝对定位的，不参与文档流，所以父容器高度变化时不会触发大范围重排。 */
+
+div.workspace-leaf-content[data-type="unified-outline-view"] .outline-virtual-spacer {
+    position: relative;
+    width: 100%;
+}
+
+div.workspace-leaf-content[data-type="unified-outline-view"] .outline-vrow {
+    position: absolute;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding-inline-end: 8px;
+    font-size: var(--font-ui-small);
+    line-height: 1.4;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-radius: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+div.workspace-leaf-content[data-type="unified-outline-view"] .outline-vrow:hover {
+    background-color: var(--background-modifier-hover);
+}
+
+div.workspace-leaf-content[data-type="unified-outline-view"] .outline-vrow.is-active {
+    background-color: rgba(var(--my-glow-color-rgb, 0, 122, 255), 0.10);
+}
+
+div.workspace-leaf-content[data-type="unified-outline-view"] .outline-vrow.is-active .outline-text {
+    color: var(--my-glow-color, var(--text-normal));
+}
+
+div.workspace-leaf-content[data-type="unified-outline-view"] .outline-vrow .outline-caret {
+    position: relative;
+    flex: 0 0 14px;
+    width: 14px;
+    height: 14px;
+    margin: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 16px;
-    height: 16px;
-    margin-right: 4px;
-    color: var(--text-muted);
-    flex-shrink: 0;
 }
-.canvas-icon svg {
-    width: 14px;
-    height: 14px;
-    stroke-width: 2px;
+
+div.workspace-leaf-content[data-type="unified-outline-view"] .outline-vrow .outline-caret svg {
+    width: 12px;
+    height: 12px;
 }
-.outline-text.canvas-text {
-    display: block;
+
+div.workspace-leaf-content[data-type="unified-outline-view"] .outline-vrow .outline-text {
+    flex: 1 1 auto;
+    min-width: 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    color: var(--text-normal);
-}
-.outline-row.canvas-row.is-canvas-group .canvas-text {
-    font-weight: 600;
-    color: var(--text-accent);
 }
 
-/* 白板高亮发光 */
-div.workspace-leaf-content[data-type="unified-outline-view"] .outline-row.canvas-row.is-active .canvas-text,
-div.workspace-leaf-content[data-type="unified-outline-view"] .outline-row.canvas-row.is-active .canvas-icon {
-    color: var(--my-glow-color);
-    text-shadow: 0 0 5px rgba(var(--my-glow-color), 0.3);
+div.workspace-leaf-content[data-type="unified-outline-view"] .outline-vrow .outline-badge,
+div.workspace-leaf-content[data-type="unified-outline-view"] .outline-vrow .outline-bullet,
+div.workspace-leaf-content[data-type="unified-outline-view"] .outline-vrow .task-list-item-checkbox {
+    flex: 0 0 auto;
+    margin: 0;
 }
 
-/* ---------- 🆕 任务复选框样式（从旧版移植） ---------- */
-div.workspace-leaf-content[data-type="unified-outline-view"] .outline-row .outline-task-checkbox {
-    appearance: none;
-    -webkit-appearance: none;
-    flex-shrink: 0;
-    width: var(--sb-checkbox-size, 0.8em);
-    height: var(--sb-checkbox-size, 0.8em);
-    border: 1.5px solid var(--text-muted);
-    border-radius: 4px;
-    cursor: pointer;
-    background-color: transparent;
-    margin-right: 8px;
-    margin-top: -0.04em;
-    position: relative;
-    box-sizing: border-box;
-    transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease;
-}
-div.workspace-leaf-content[data-type="unified-outline-view"] .outline-row .outline-task-checkbox:checked {
-    background-color: transparent;
-    border-color: var(--text-faint);
-    box-shadow: none;
-}
-div.workspace-leaf-content[data-type="unified-outline-view"] .outline-row .outline-task-checkbox:checked::after {
-    content: "";
-    display: block;
-    position: absolute;
-    top: 10%;
-    left: 25%;
-    width: 50%;
-    height: 65%;
-    border: solid var(--text-faint);
-    border-width: 0 0.12em 0.12em 0;
-    transform: rotate(45deg);
-    background-color: transparent;
-    -webkit-mask-image: none;
-    box-sizing: border-box;
-}
-div.workspace-leaf-content[data-type="unified-outline-view"] .outline-row.is-completed .outline-text {
-    text-decoration: none;
-    background-image: linear-gradient(to bottom, transparent 48%, var(--text-muted) 48%, var(--text-muted) 52%, transparent 52%);
-    background-size: 100% 100%;
-    background-repeat: no-repeat;
-    background-position: center;
-    color: var(--text-muted);
-    opacity: 0.65;
-}
-div.workspace-leaf-content[data-type="unified-outline-view"] .outline-row .outline-task-checkbox:hover {
-    border-color: var(--text-normal);
-    transform: scale(1.08) translateY(-1px);
+div.workspace-leaf-content[data-type="unified-outline-view"] .outline-vrow .outline-bullet {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background-color: var(--text-faint);
 }
 
-.outline-row.canvas-row .outline-caret {
-    left: 3px;   /* 自定义白板专用左右位置 */
-    top: 45%;    /* 自定义垂直位置 */
+/* ===== 2026-10-26 第18轮：背景处理（侧栏底色 + 全链路不透明） ===== */
+/* 问题：折叠/展开时区域发"透明"，能透出后面的编辑区。
+   根因两处：
+     1) 头部本来用 rgba(--background-primary-rgb, 0.75) + backdrop-filter 做磨砂，天然半透明；
+     2) 列表区/内容根没有底色，主题侧栏若偏透明就会透。
+   处理：整条链路都用"侧边栏底色"（--background-secondary）铺满，并去掉模糊。
+   想跟正文同色就换 --background-primary；想保留一点磨砂就用 color-mix 91%。 */
+
+/* 视图整块 */
+div.workspace-leaf-content[data-type="unified-outline-view"] {
+    background-color: var(--background-secondary, var(--background-primary));
 }
 
-.outline-row.canvas-row {
-    padding-left: 20px;   /* 自定义白板专用缩进 */
+/* 头部（sticky + 原来半透明磨砂） */
+div.workspace-leaf-content[data-type="unified-outline-view"] .outline-header-container {
+    background-color: var(--background-secondary, var(--background-primary));
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+/* 内容根（树形 / 虚拟化都覆盖） */
+div.workspace-leaf-content[data-type="unified-outline-view"] .outline-root-container,
+div.workspace-leaf-content[data-type="unified-outline-view"] .outline-virtual-spacer {
+    background-color: var(--background-secondary, var(--background-primary));
+}
+
+/* 兜底：滚动容器本身也铺一层，防止滚动到边缘时露底 */
+div.workspace-leaf-content[data-type="unified-outline-view"] .view-content {
+    background-color: var(--background-secondary, var(--background-primary));
+}
+
+/* ============================================================
+   任务复选框：只对已完成 [x] 去掉勾（合并自 outline-checkbox-fix.css）
+   进行中 [/]、取消 [-] 保持原样
+   ============================================================ */
+/* Bullet List Outline：只对已完成 [x] 去掉勾；进行中 [/] 和取消 [-] 保持原样。 */
+/* ===== 任务复选框：只对"已完成 [x]"去掉勾 =====
+   进行中 [/]、取消 [-] 保持原样，不要动它们。 */
+div.workspace-leaf-content[data-type="unified-outline-view"] .outline-root-container .outline-row input.task-list-item-checkbox[data-task="x"],
+div.workspace-leaf-content[data-type="unified-outline-view"] .outline-root-container .outline-row input.task-list-item-checkbox[data-task="X"] {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  background-image: none !important;
+}
+div.workspace-leaf-content[data-type="unified-outline-view"] .outline-root-container .outline-row input.task-list-item-checkbox[data-task="x"]::before,
+div.workspace-leaf-content[data-type="unified-outline-view"] .outline-root-container .outline-row input.task-list-item-checkbox[data-task="x"]::after,
+div.workspace-leaf-content[data-type="unified-outline-view"] .outline-root-container .outline-row input.task-list-item-checkbox[data-task="X"]::before,
+div.workspace-leaf-content[data-type="unified-outline-view"] .outline-root-container .outline-row input.task-list-item-checkbox[data-task="X"]::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* 正文（list-outline-mode）：同样只对 [x] 行去勾 */
+body .list-outline-mode .cm-line.HyperMD-task-line[data-task="x"] input.task-list-item-checkbox,
+body .list-outline-mode .cm-line.HyperMD-task-line[data-task="X"] input.task-list-item-checkbox {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  background-image: none !important;
+}
+body .list-outline-mode .cm-line.HyperMD-task-line[data-task="x"] input.task-list-item-checkbox::before,
+body .list-outline-mode .cm-line.HyperMD-task-line[data-task="x"] input.task-list-item-checkbox::after,
+body .list-outline-mode .cm-line.HyperMD-task-line[data-task="X"] input.task-list-item-checkbox::before,
+body .list-outline-mode .cm-line.HyperMD-task-line[data-task="X"] input.task-list-item-checkbox::after {
+  content: none !important;
+  display: none !important;
 }
