@@ -1,6 +1,4 @@
-
  */
-
 const obsidian = require("obsidian");
 
 const VIEW_TYPE_UNIFIED_OUTLINE = "unified-outline-view";
