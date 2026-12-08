@@ -1,6 +1,6 @@
 # obsidian-bullet-list-outline
 
-An outline plugin for Obsidian that supports bullet lists, headings, and canvas.
+An outline plugin for Obsidian that supports bullet lists, headings, and canvas — with a per-line last-edited time.
 
 <img width="1717" height="1186" alt="list-outline-mode" src="https://github.com/user-attachments/assets/d4b89752-ec76-4a71-973a-c1c41ad5912c" />
 
@@ -16,18 +16,20 @@ An outline plugin for Obsidian that supports bullet lists, headings, and canvas.
 A simple sidebar outline plugin for Obsidian. It provides a tree-view outline for unordered lists, document headings, and canvas files.
 
 ### Recent Updates
-* **Outline Toggle**: The list outline mode can now be enabled or disabled via document properties (frontmatter).
-* **Outline Switching**: The sidebar outline automatically adapts to the active document, supporting Heading, List, and Canvas outlines.
-* **Level Management**: Added global settings for default expansion levels and sidebar controls for custom expansion/collapse.
-* **Navigation**: Added "Jump to Top" and "Jump to Bottom" buttons in the sidebar.
-* **Display Adjustments**: Added custom color options for the light theme and the ability to truncate heading display lengths.
+- Line time (new): shows when each line was last edited, next to the line numbers or at the end of the line. Never written into your notes.
+- Outline Toggle: the list outline mode can be enabled or disabled per document via frontmatter (cssclasses: list-outline-mode).
+- Outline Switching: the sidebar outline automatically adapts to the active document, supporting Heading, List, and Canvas outlines.
+- Level Management: global default expansion level plus per-item expand/collapse controls in the sidebar.
+- Navigation: "Jump to Top" and "Jump to Bottom" buttons in the sidebar.
+- Display Adjustments: custom glow colors for light/dark themes and a configurable truncation length for long items.ay lengths.
 
 ### Core Features
-* List Outline Mode: Unordered list items are displayed hierarchically with heading-like visual styles. Simply add cssclasses: list-outline-mode to the YAML frontmatter at the top of your note to enable it.
-* Outline Switching: The sidebar automatically adapts to the active document, currently supporting Heading Outline, List Outline, and Canvas Outline.
+- List Outline Mode: unordered list items are displayed hierarchically with heading-like visual styles. Add cssclasses: list-outline-mode to the YAML frontmatter of a note to enable it.
+- Outline Switching: the sidebar automatically adapts to the active document — Heading Outline, List Outline, and Canvas Outline.
+- Line Time: every line keeps its own "last edited" timestamp (see below).
 
 ### Installation
-*Note: Requires Obsidian v1.4.0 or higher.*
+*Note: requires Obsidian v1.5.7 or higher.*
 
 **Community Plugins**
 1. Go to **Settings** > **Community plugins**.
@@ -51,22 +53,24 @@ A simple sidebar outline plugin for Obsidian. It provides a tree-view outline fo
 
 ## 中文说明
 
-一款 Obsidian 侧边栏大纲插件，支持显示无序列表、正文标题以及白板（Canvas）的结构化大纲。
+一款 Obsidian 侧边栏大纲插件，支持显示无序列表、正文标题以及白板（Canvas）的结构化大纲，并为每一行记录“最后编辑时间”。
 
 
 ### 近期更新
-* **模式开关**：支持通过文档属性（Properties）直接开启或关闭列表大纲模式。
-* **大纲切换**：侧边栏自动跟随当前文档适配，目前支持标题大纲、列表大纲和白板大纲。
-* **层级控制**：新增全局默认层级展开设置，并支持在侧边栏自定义层级的展开与折叠。
-* **快速跳转**：侧边栏新增“跳转至顶部”和“跳转至底部”功能。
-* **显示优化**：支持在明亮模式下自定义外观颜色，并支持自定义或限制标题的显示长度。
+- 行时间（新增）：在行号旁或行末显示每一行最后一次编辑的时间，不写入笔记正文。
+- 模式开关：通过文档属性（frontmatter）直接开启或关闭列表大纲模式（cssclasses: list-outline-mode）。
+- 大纲切换：侧边栏自动跟随当前文档，支持标题大纲、列表大纲和白板大纲。
+- 层级控制：全局默认展开层级，并可在侧边栏逐项展开或折叠。
+- 快速跳转：侧边栏提供“跳转至顶部”和“跳转至底部”。
+- 显示优化：明亮/暗色主题下可自定义高亮颜色，可限制过长条目的显示长度。
 
 ### 核心功能
-* 列表大纲模式：无序列表项按层级呈现为类似标题的视觉样式。只需在笔记顶部的 YAML 属性区添加 cssclasses: list-outline-mode 即可。
-* 大纲切换：侧边栏自动跟随当前文档适配，目前支持标题大纲、列表大纲和白板大纲。
+- 列表大纲模式：无序列表项按层级呈现为类似标题的视觉样式。在笔记顶部的 YAML 属性区添加 cssclasses: list-outline-mode 即可开启。
+- 大纲切换：侧边栏自动跟随当前文档，目前支持标题大纲、列表大纲和白板大纲。
+- 行时间：每一行记录并显示自己的“最后编辑时间”。
 
 ### 安装方式
-*注：需要 Obsidian v1.4.0 及以上版本。*
+*注：需要 Obsidian v1.5.7 及以上版本。*
 
 **插件市场安装**
 1. 打开 **设置** > **第三方插件**，关闭**安全模式**。
