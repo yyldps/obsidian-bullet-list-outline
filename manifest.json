@@ -1,9 +1,9 @@
 {
   "id": "bullet-list-outline",
   "name": "Bullet List Outline",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "minAppVersion": "1.5.7",
-  "description": "Generate a dedicated sidebar outline for bullet lists.",
+  "description": "Sidebar outline for bullet lists, headings and canvas, with per-line last-edited time.",
   "author": "yyldps",
   "isDesktopOnly": false
 }
